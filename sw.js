@@ -1,4 +1,4 @@
-const CACHE = "plass-no-safe-room-v3";
+const CACHE = "plass-no-safe-room-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
