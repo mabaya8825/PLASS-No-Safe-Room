@@ -10,23 +10,27 @@
 @media (pointer:coarse){.touchpad{display:grid}.controls-hint{display:none}.mobilehint{display:block;font-size:11px;color:#d9ddcf;margin-top:5px}.bottom{gap:7px}.interact{top:calc(50% + 24px)}}
 @media(max-width:700px){#hud{padding:12px}.topcontrol{position:static;transform:none;align-self:center;order:1;justify-content:flex-start}.top{order:0}.topcontrol .bar{margin-top:0}.grow{order:2}.bottom{order:3;align-items:flex-end}.phase{font-size:19px}.brand{font-size:10px;letter-spacing:.11em}.timer-wrap{min-width:100px}.timer{font-size:34px}.small{font-size:10px}.feed{top:143px;right:12px;width:174px;padding:9px 10px}.feeditem{font-size:11px;padding:5px 0}.feeditem:nth-of-type(n+3){display:none}.objective{padding:9px 10px;max-width:260px}.objective strong{font-size:14px}.objective div{font-size:11px}.doors button{width:29px;height:32px;font-size:13px}.doors{gap:3px}.actions{max-width:110px}.actions .btn{font-size:11px;padding:8px;min-width:43px}.touchpad{bottom:154px;left:12px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}.intro{padding:18px}.overlay{padding:15px}.intro p{font-size:14px}}
 @media(max-height:520px) and (orientation:landscape){.feed{top:73px;width:190px}.feeditem:nth-of-type(n+3){display:none}.touchpad{bottom:95px}.intro h1{font-size:44px}.intro p{margin:7px 0}.stats{margin-top:9px}.intro .buttonrow{margin-top:12px}.topcontrol{top:12px}}
+
+.condition{display:none;position:absolute;top:110px;left:24px;width:180px;padding:10px 13px;border:1px solid #ffffff25;background:#0b0f0de0;border-radius:6px;backdrop-filter:blur(10px)}
+.condition>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11px ui-monospace,monospace;color:#d6ddd0;letter-spacing:.06em}.condition strong{font-size:15px;letter-spacing:0}.condition-track{height:5px;background:#ffffff29;margin-top:7px;overflow:hidden}.condition-track i{display:block;width:100%;height:100%;background:#badf90;transition:width .12s linear,background .2s}#danger{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,transparent 50%,#a6291d70 84%,#c43425bb 100%);z-index:2}
+@media(max-width:700px){.condition{top:143px;left:12px;width:145px;padding:8px 10px}.condition strong{font-size:13px}}@media(max-height:520px) and (orientation:landscape){.condition{top:73px;width:150px}}
 </style>
 </head>
 <body>
 <div id="world" aria-label="3D game view"></div><div class="vignette"></div><div class="film"></div>
 <div id="hud">
- <div class="top"><div><div class="brand"><span class="mark"></span> PLASS <span>/ NO SAFE ROOM</span></div><div class="phase" id="phase">Selection corridor</div><div class="small" id="phaseMeta">ONE CONTESTANT · PHASE 01 / 02</div></div>
- <div class="timer-wrap"><div class="small" id="timerLabel">TIME TO CHOOSE</div><div class="timer" id="timer">01:00</div><div class="progress"><i id="meter"></i></div></div></div>
+ <div class="top"><div><div class="brand"><span class="mark"></span> PLASS <span>/ NO SAFE ROOM</span></div><div class="phase" id="phase">Selection corridor</div><div class="small" id="phaseMeta">ONE CONTESTANT · PHASE 01 / 03</div></div>
+ <div class="timer-wrap"><div class="small" id="timerLabel">TIME TO CHOOSE</div><div class="timer" id="timer">00:15</div><div class="progress"><i id="meter"></i></div></div></div>
  <div class="topcontrol"><div class="bar"><button class="btn active" id="fp">1 · First person</button><button class="btn" id="top">2 · Overhead</button></div></div>
  <div class="grow"></div>
  <div class="feed" id="feed"><h2>Patron activity</h2><div id="orders"></div></div>
- <div class="center" id="cross"></div><button class="interact" id="interact">Enter room</button>
+ <div id="condition" class="condition" aria-label="Contestant condition"><div><span>CONDITION</span><strong id="conditionNumber">100%</strong></div><div class="condition-track"><i id="conditionBar"></i></div></div><div class="center" id="cross"></div><button class="interact" id="interact">Enter room</button>
  <div class="touchpad" id="touchpad"><button class="fw" data-key="w" aria-label="Move forward">▲</button><button class="left" data-key="a" aria-label="Move left">◀</button><button class="back" data-key="s" aria-label="Move backward">▼</button><button class="right" data-key="d" aria-label="Move right">▶</button></div>
  <div class="bottom"><div class="objective"><strong id="objective">Choose a door before time runs out.</strong><div id="instruction">Walk toward a numbered door or select it below.</div><div class="doors" id="doors"></div><div class="mobilehint">Hold arrows to move · drag scene to look</div></div><div class="footer-right"><div class="actions"><button id="auto" class="btn">Auto: off</button><button id="sound" class="btn" aria-label="Toggle sound">Sound: off</button><button id="pause" class="btn">Pause</button><button id="reset" class="btn">Restart</button></div><div class="controls-hint">WASD to move · drag to look · 1–6 to choose · E to enter · V to switch view</div></div></div>
 </div>
-<div id="flash"></div>
-<div class="overlay" id="intro"><div class="intro"><div class="kicker">PLASS · Playable prototype</div><h1>NO SAFE ROOM</h1><p>Six doors. One contestant. Sixty seconds to decide. Beyond the door, a silent audience is waiting.</p><div class="stats"><div><b>01:00</b>Selection</div><div><b>01:00</b>Anticipation</div><div><b>2</b>Camera modes</div></div><div class="buttonrow"><button class="primary" id="start">Enter the facility</button><button class="btn" id="startauto">Watch autoplay</button></div><p style="font-size:12px;margin-bottom:0">Opening prototype. No survival hazards are enabled.</p></div></div>
-<div class="overlay hidden" id="end"><div class="intro"><div class="kicker">Opening sequence complete</div><h1 style="font-size:clamp(40px,7vw,65px)">ROOM <span id="endroom">01</span></h1><p>The first minute inside has elapsed. The patron requests remain pending. The next phase is not part of this preview.</p><div class="buttonrow"><button class="primary" id="replay">Return to selection</button><button class="btn" id="explore">Keep exploring</button></div></div></div>
+<div id="danger"></div><div id="flash"></div>
+<div class="overlay" id="intro"><div class="intro"><div class="kicker">PLASS · Playable prototype</div><h1>NO SAFE ROOM</h1><p>Six doors. One contestant. Fifteen seconds to decide. Beyond the door, a silent audience is waiting.</p><div class="stats"><div><b>00:15</b>Selection</div><div><b>00:15</b>Anticipation</div><div><b>00:30</b>First wave</div></div><div class="buttonrow"><button class="primary" id="start">Enter the facility</button><button class="btn" id="startauto">Watch autoplay</button></div><p style="font-size:12px;margin-bottom:0">Opening and first survival wave. The complete story challenge is still in development.</p></div></div>
+<div class="overlay hidden" id="end"><div class="intro"><div class="kicker" id="resultKicker">First wave complete</div><h1 style="font-size:clamp(40px,7vw,65px)">ROOM <span id="endroom">01</span></h1><p id="resultText">You reached the end of the first survival wave.</p><div class="buttonrow"><button class="primary" id="replay">Return to selection</button><button class="btn" id="explore">Inspect room</button></div></div></div>
 
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -49,7 +53,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;$('world').appendChild(renderer.domElement);
  const scene = new T.Scene();scene.background=new T.Color(0x07090a);scene.fog=new T.FogExp2(0x060807,.024);
  const fp=new T.PerspectiveCamera(76,innerWidth/innerHeight,.025,70), overhead=new T.OrthographicCamera(-6,6,6,-6,.05,100);fp.rotation.order='YXZ';
- let area,player,overheadFill,playerRing,wallCut=[],walls=[],ceiling=[],doorMeshes=[],lightBars=[],phase='selection',mode=1,started=false,paused=false,auto=false,sound=false,remaining=60,room=0,complete=false,transition=false,elapsed=0,feedIndex=0,lookYaw=0,lookPitch=0,px=0,pz=3,step=0,autoTarget=1,nearRoom=0,walkTime=0,prev=performance.now();
+ const OPENING_SECONDS=15,WAVE_SECONDS=30;
+ let area,player,overheadFill,playerRing,wallCut=[],walls=[],ceiling=[],doorMeshes=[],lightBars=[],phase='selection',mode=1,started=false,paused=false,auto=false,sound=false,remaining=OPENING_SECONDS,room=0,complete=false,transition=false,elapsed=0,feedIndex=0,lookYaw=0,lookPitch=0,px=0,pz=3,step=0,autoTarget=1,nearRoom=0,walkTime=0,prev=performance.now();
  const keys={};const mouse=new T.Vector2(),ray=new T.Raycaster();let drag=null,interactTarget=0;
  const clamp=T.MathUtils.clamp;
  const rng=(()=>{let seed=7231;return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}})();
@@ -113,22 +118,140 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
  function setMode(m){mode=m;applyMode();}
  function updatePlayer(dt,moved=false){if(!player)return;player.position.set(px,0,pz);if(playerRing)playerRing.position.set(px,.024,pz);player.rotation.y=lookYaw;if(moved){walkTime+=dt*9;}let s=moved?Math.sin(walkTime)*.42:0;player.userData.legs.forEach((leg,i)=>leg.rotation.x=i?s:-s);player.userData.arms.forEach((arm,i)=>arm.rotation.x=i?-s:s);
  fp.position.set(px,1.63+(moved?Math.sin(walkTime*2)*.023:Math.sin(performance.now()*.0015)*.007),pz);fp.rotation.set(lookPitch,lookYaw,0,'YXZ');}
- function updateHUD(){let s=Math.max(0,Math.ceil(remaining));$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('meter').style.width=clamp(remaining/60*100,0,100)+'%';$('meter').style.background=remaining<=10?'#e8a06f':'var(--accent)';$('timer').style.color=remaining<=10?'#f1b28a':'#e8e8e2';$('pause').textContent=paused?'Resume':'Pause';}
- const msgs=[{t:0,text:'Observation channel connected.'},{t:9,text:'Patron request received.'},{t:24,text:'Additional request submitted.'},{t:40,text:'Requests queued for the next phase.'},{t:55,text:'Observation interval ending.'}];
- function addFeed(txt,t){let e=document.createElement('div');e.className='feeditem';let stamp=document.createElement('b');stamp.textContent='00:'+String(Math.floor(t)).padStart(2,'0');e.append(stamp,document.createTextNode(txt));$('orders').prepend(e);while($('orders').children.length>3)$('orders').lastChild.remove();}
+ function updateHUD(){let s=Math.max(0,Math.ceil(remaining));$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('meter').style.width=clamp(remaining/phaseDuration*100,0,100)+'%';$('meter').style.background=remaining<=5?'#e8a06f':'var(--accent)';$('timer').style.color=remaining<=5?'#f1b28a':'#e8e8e2';$('pause').textContent=paused?'Resume':'Pause';}
+ const msgs=[{t:0,text:'Observation channel connected.'},{t:3,text:'Patron request received.'},{t:7,text:'Additional request submitted.'},{t:11,text:'Requests queued for the next phase.'},{t:14,text:'Observation interval ending.'}];
+ function addFeed(txt,t){let e=document.createElement('div');e.className='feeditem';let stamp=document.createElement('b');stamp.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');e.append(stamp,document.createTextNode(txt));$('orders').prepend(e);while($('orders').children.length>3)$('orders').lastChild.remove();}
  function setAuto(on){auto=on;$('auto').textContent='Auto: '+(on?'on':'off');$('auto').classList.toggle('active',on);if(phase==='selection')autoTarget=1+Math.floor(Math.random()*6);}
  function begin(on=false){$('intro').classList.add('hidden');$('end').classList.add('hidden');started=true;paused=false;setAuto(on);if(sound)soundInit();}
- function restart(showIntro=false){started=!showIntro;paused=false;complete=false;transition=false;phase='selection';room=0;remaining=60;elapsed=0;px=0;pz=3.08;lookYaw=0;lookPitch=0;feedIndex=0;nearRoom=0;interactTarget=0;$('flash').classList.remove('black');$('end').classList.add('hidden');$('intro').classList.toggle('hidden',!showIntro);$('feed').style.display='none';$('orders').replaceChildren();$('phase').textContent='Selection corridor';$('phaseMeta').textContent='ONE CONTESTANT · PHASE 01 / 02';$('timerLabel').textContent='TIME TO CHOOSE';$('objective').textContent='Choose a door before time runs out.';$('instruction').textContent='Walk toward a numbered door or select it below.';$('doors').style.display='flex';$('interact').style.display='none';setAuto(auto);resetArea();updateHUD();}
- function choose(n){if(!started||phase!=='selection'||transition||paused)return;room=n;transition=true;tone(55,.27,'triangle',.09);$('flash').classList.add('black');$('interact').style.display='none';setTimeout(()=>{phase='room';remaining=60;elapsed=0;complete=false;px=0;pz=2.98;lookYaw=0;lookPitch=-.02;feedIndex=0;$('phase').textContent='Room '+String(n).padStart(2,'0');$('phaseMeta').textContent='ONE CONTESTANT · PHASE 02 / 02';$('timerLabel').textContent='ANTICIPATION';$('objective').textContent='The door is locked.';$('instruction').textContent='Explore the dark and illuminated halves. The patrons are submitting requests.';$('doors').style.display='none';$('feed').style.display='block';$('orders').replaceChildren();resetArea();addFeed(msgs[0].text,0);feedIndex=1;transition=false;$('flash').classList.remove('black');updateHUD();},420);}
- function conclude(){complete=true;remaining=0;$('endroom').textContent=String(room).padStart(2,'0');$('end').classList.remove('hidden');$('objective').textContent='Opening sequence complete.';$('instruction').textContent='No further events occur in this prototype.';tone(85,.6,'sine',.07);}
+ function restart(showIntro=false){entryToken++;started=!showIntro;paused=false;complete=false;transition=false;phase='selection';room=0;phaseClock(OPENING_SECONDS);clearHazards();condition=100;dangerFlash=0;$('condition').style.display='none';$('danger').style.opacity=0;px=0;pz=3.08;lookYaw=0;lookPitch=0;feedIndex=0;nearRoom=0;interactTarget=0;$('flash').classList.remove('black');$('end').classList.add('hidden');$('intro').classList.toggle('hidden',!showIntro);$('feed').style.display='none';$('orders').replaceChildren();$('phase').textContent='Selection corridor';$('phaseMeta').textContent='ONE CONTESTANT · PHASE 01 / 03';$('timerLabel').textContent='TIME TO CHOOSE';$('objective').textContent='Choose a door before time runs out.';$('instruction').textContent='Walk toward a numbered door or select it below.';$('doors').style.display='flex';$('interact').style.display='none';setAuto(auto);resetArea();updateHUD();}
+ let entryToken=0;
+ function choose(n){if(!started||phase!=='selection'||transition||paused)return;const token=++entryToken;room=n;transition=true;tone(55,.27,'triangle',.09);$('flash').classList.add('black');$('interact').style.display='none';setTimeout(()=>{if(token!==entryToken)return;phase='room';phaseClock(OPENING_SECONDS);complete=false;px=0;pz=2.98;lookYaw=0;lookPitch=-.02;feedIndex=0;$('phase').textContent='Room '+String(n).padStart(2,'0');$('phaseMeta').textContent='ONE CONTESTANT · PHASE 02 / 03';$('timerLabel').textContent='ANTICIPATION';$('objective').textContent='The door is locked.';$('instruction').textContent='Explore the dark and illuminated halves. The patrons are submitting requests.';$('doors').style.display='none';$('feed').style.display='block';$('orders').replaceChildren();resetArea();addFeed(msgs[0].text,0);feedIndex=1;transition=false;$('flash').classList.remove('black');updateHUD();},420);}
+ function conclude(survived){complete=true;resultSurvived=survived;remaining=0;$('endroom').textContent=String(room).padStart(2,'0');$('resultKicker').textContent=survived?'First wave survived':'Contestant eliminated';$('resultText').textContent=survived?'You reached the end of the first wave with '+Math.round(condition)+'% condition remaining. More survival rounds are planned.':'Your condition reached zero during the first wave. Try another room or change your movement.';$('end').classList.remove('hidden');$('objective').textContent=survived?'First wave survived.':'Contestant eliminated.';$('instruction').textContent='Replay to try another room.';$('danger').style.opacity=0;tone(85,.6,'sine',.07);}
+  // First wave: original stylized game creatures and a cold-zone effect.
+ const ROOM_TYPES=[
+   {name:'Serpents',description:'Avoid the moving serpent silhouettes.',kind:'snake',speed:.63,radius:.46,count:2,loss:12},
+   {name:'Wasp swarm',description:'Keep moving as the swarm circles the room.',kind:'wasp',speed:1.0,radius:.48,count:5,loss:5},
+   {name:'Tiger',description:'Watch the creature’s movement and keep your distance.',kind:'tiger',speed:.72,radius:.84,count:1,loss:16},
+   {name:'Giant reptile',description:'Avoid contact with the reptile as it moves through the room.',kind:'lizard',speed:.55,radius:.70,count:1,loss:15},
+   {name:'Bull',description:'Keep moving and avoid the animated charging silhouette.',kind:'bull',speed:.8,radius:.84,count:1,loss:18},
+   {name:'Freezing chamber',description:'Stay out of the expanding blue cold zone.',kind:'frost',speed:0,radius:0,count:1,loss:10}
+ ];
+ const hazardColors={snake:0x536943,wasp:0xb8922d,tiger:0xbc6a32,lizard:0x627653,bull:0x654c3c,frost:0x7ecde3};
+ const hazardBlack=mat(0x1a221c,.9),hazardIvory=mat(0xc8c7ad,.82),hazardWing=new T.MeshStandardMaterial({color:0xb6d3d5,transparent:true,opacity:.48,roughness:.32,side:T.DoubleSide,depthWrite:false}),hazardEye=new T.MeshStandardMaterial({color:0xd1cc82,emissive:0xb29b45,emissiveIntensity:.36});
+ const hazardMat={};Object.entries(hazardColors).forEach(([kind,color])=>hazardMat[kind]=mat(color,.83));
+ let hazards=[],hazardGroup=null,condition=100,dangerFlash=0,hitClock=0,waveFlags=[],phaseDuration=OPENING_SECONDS,resultSurvived=false;
+ function limb(g,x,y,z,r,h,color){return cylinder(r*1.07,r,h,x,y,z,color,g,9);}
+ function horn(g,x,y,z,side){let h=cylinder(.012,.069,.25,x,y,z,hazardIvory,g,10);h.rotation.z=side*-.62;h.rotation.x=.22;return h;}
+ function buildCreature(kind,container){
+  const g=group(0,0,0,container),m=hazardMat[kind],animated=[];let head;
+  if(kind==='snake'){
+   for(let i=0;i<12;i++){let r=.105-i*.0057;let s=sphere(r,0,.09,.09*i,m,g,[1,.82,1.35]);animated.push(s);}
+   head=sphere(.13,0,.11,-.11,m,g,[1.02,.7,1.26]);for(let x of [-.089,.089])sphere(.019,x,.155,-.14,hazardEye,g);
+  }else if(kind==='wasp'){
+   sphere(.10,0,0,.064,m,g,[1,1,1.45]);sphere(.075,0,0,-.06,hazardBlack,g);sphere(.044,0,0,-.13,hazardBlack,g);
+   for(let z of [.055,.12]){let stripe=cylinder(.096,.09,.043,0,0,z,hazardBlack,g,12);stripe.rotation.x=Math.PI/2;}
+   for(let s of [-1,1]){let wing=group(s*.045,.062,.02,g);sphere(.12,s*.1,0,.055,hazardWing,wing,[1.4,.025,.7]);animated.push(wing);for(let i=0;i<3;i++){let leg=cylinder(.008,.007,.114,s*.058,-.05,-.025+i*.057,hazardBlack,g,6);leg.rotation.z=s*.8;}}
+  }else if(kind==='lizard'){
+   sphere(.19,0,.19,.06,m,g,[1.06,.80,2.04]);head=sphere(.13,0,.19,-.39,m,g,[1,.72,1.75]);
+   for(let i=0;i<7;i++){let r=.105-i*.012;sphere(r,0,.11,.38+i*.12,m,g,[1,.7,1.65]);}
+   for(let side of [-1,1]){for(let z of [-.19,.24]){let leg=group(side*.14,.17,z,g);let limbMesh=limb(leg,side*.074,-.01,0,.047,.23,m);limbMesh.rotation.z=side*1.10;sphere(.051,side*.16,-.105,-.055,m,leg,[1.3,.55,1.65]);animated.push(leg);}sphere(.023,side*.09,.235,-.46,hazardEye,g);}
+  }else if(kind==='tiger'||kind==='bull'){
+   let isCat=kind==='tiger',bodyLength=isCat?.53:.50;
+   sphere(isCat?.29:.34,0,isCat?.53:.59,.13,m,g,[1,.95,bodyLength/(isCat?.29:.34)]);
+   sphere(isCat?.24:.30,0,isCat?.55:.61,-.22,m,g,[1,1,1.24]);
+   head=sphere(isCat?.20:.255,0,isCat?.66:.57,-.48,m,g,[1,.95,1.12]);
+   sphere(isCat?.105:.17,0,isCat?.60:.48,-.63,isCat?hazardIvory:m,g,[1.2,.65,.72]);
+   for(let side of [-1,1]){
+    if(isCat){sphere(.069,side*.14,.83,-.43,m,g,[1,1,.5]);sphere(.035,side*.14,.84,-.46,hazardBlack,g,[1,1,.42]);}
+    else {horn(g,side*.26,.76,-.46,side);sphere(.073,side*.21,.64,-.44,m,g,[1.2,.48,.8]);}
+    sphere(.025,side*.105,isCat?.70:.60,-.625,hazardEye,g);
+    for(let z of [-.21,.34]){let leg=group(side*(isCat?.17:.21),isCat?.46:.50,z,g);limb(leg,0,-.19,0,isCat?.068:.085,.36,m);sphere(.077,0,-.38,-.024,hazardBlack,leg,[1,.50,1.3]);animated.push(leg);}
+   }
+   const tail=group(0,.51,.54,g);for(let j=0;j<5;j++){sphere(.045-j*.006,0,-.02-j*.034,.075+j*.09,isCat&&j%2===1?hazardBlack:m,tail,[1,1,1.55]);}
+   if(isCat){for(let s of [-1,1])for(let z of [-.16,.02,.22,.39]){const stripe=box(.025,.28,.055,s*.276,.57,z,hazardBlack,g,false);stripe.rotation.z=s*.27;stripe.rotation.y=.4;}for(let i=0;i<3;i++){let stripe=box(.17,.025,.03,0,.815,-.1+i*.16,hazardBlack,g,false);stripe.rotation.y=.25;}}
+   g.userData.tail=tail;
+  }
+  g.userData.animated=animated;return g;
+ }
+ function makeFrost(){
+  const g=group(0,0,-1.85,hazardGroup), ice=new T.MeshStandardMaterial({color:0x6cbdd1,emissive:0x265662,emissiveIntensity:.44,roughness:.25,transparent:true,opacity:.52,depthWrite:false});
+  const iceFloor=box(1.75,.024,3.60,0,.024,0,ice,g,false);
+  for(let i=0;i<23;i++){const x=(rng()-.5)*1.54,z=(rng()-.5)*3.42,h=.06+rng()*.18;let c=cylinder(.001,.027,h,x,h*.5+.03,z,ice,g,5);c.rotation.z=(rng()-.5)*.4;}
+  const edge=box(1.76,.033,.035,0,.042,1.8,new T.MeshBasicMaterial({color:0x9bebff,transparent:true,opacity:.85}),g,false);
+  return {g,iceFloor,edge,kind:'frost',x:0,z:-1.85};
+ }
+ function spawnHazards(){
+   const cfg=ROOM_TYPES[room-1];hazardGroup=new T.Group();area.add(hazardGroup);hazards=[];
+   if(cfg.kind==='frost'){hazards.push(makeFrost());return;}
+   for(let i=0;i<cfg.count;i++){
+    const x=cfg.count===1?0:(i%2===0?-.40:.40),z=-2.8+(i%3)*.72;
+    const g=buildCreature(cfg.kind,hazardGroup), h={g,kind:cfg.kind,x,z,born:elapsed+i*.24,phase:rng()*Math.PI*2,direction:0};
+    g.position.set(x,cfg.kind==='wasp'?2.7:2.95,z);
+    let ring=new T.Mesh(new T.RingGeometry(cfg.radius*.80,cfg.radius*.86,32),new T.MeshBasicMaterial({color:0xc78361,transparent:true,opacity:.50,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.031,z);hazardGroup.add(ring);h.ring=ring;hazards.push(h);
+   }
+ }
+ function clearHazards(){hazards=[];hazardGroup=null;waveFlags=[];}
+ function phaseClock(total){phaseDuration=total;remaining=total;elapsed=0;}
+ function updateCondition(){const v=Math.max(0,Math.round(condition));$('conditionNumber').textContent=v+'%';$('conditionBar').style.width=v+'%';$('conditionBar').style.background=v<35?'#e26b5a':v<65?'#e5aa76':'#badf90';}
+ function beginSurvival(){
+  phase='survival';phaseClock(WAVE_SECONDS);condition=100;hitClock=0;dangerFlash=0;waveFlags=[];const cfg=ROOM_TYPES[room-1];
+  $('phaseMeta').textContent='ONE CONTESTANT · PHASE 03 / 03';$('timerLabel').textContent='SURVIVE THE FIRST WAVE';$('objective').textContent='Room '+String(room).padStart(2,'0')+' — '+cfg.name;$('instruction').textContent=cfg.description;
+  $('condition').style.display='block';updateCondition();addFeed('Patron order activated: '+cfg.name+'.',OPENING_SECONDS);spawnHazards();tone(79,.52,'triangle',.08);
+ }
+ function updateHazards(dt){
+  const cfg=ROOM_TYPES[room-1];if(!cfg)return;let totalLoss=0;
+  if(elapsed>=12&&!waveFlags[0]){waveFlags[0]=true;addFeed('Patrons request a higher challenge.',Math.floor(OPENING_SECONDS+elapsed));tone(104,.19,'triangle',.05);}
+  if(elapsed>=23&&!waveFlags[1]){waveFlags[1]=true;addFeed('First wave nearing completion.',Math.floor(OPENING_SECONDS+elapsed));}
+  for(const h of hazards){
+   if(h.kind==='frost'){
+    const front=clamp(-.40+elapsed*.044,-.4,.92);h.g.scale.z=(front+3.65)/3.6;h.g.position.z=(-3.65+front)/2;h.iceFloor.material.opacity=.41+.08*Math.sin(elapsed*3);
+    if(pz<front)totalLoss+=cfg.loss*(elapsed>=12?1.3:1);
+    continue;
+   }
+   const age=elapsed-h.born,fly=h.kind==='wasp',floorY=fly?.93+.30*Math.sin(elapsed*3+h.phase):.01;
+   if(age<0){h.g.visible=false;h.ring.visible=false;continue;}
+   h.g.visible=true;h.ring.visible=true;
+   const descent=clamp(age/.9,0,1);
+   if(descent>=1){
+    const dx=px-h.x,dz=pz-h.z,dist=Math.hypot(dx,dz)||.001,drift=Math.sin(elapsed*1.8+h.phase)*.19;
+    const speed=cfg.speed*(elapsed>=12?1.25:1);
+    h.x=clamp(h.x+(dx/dist*speed+drift)*dt,-.59,.59);h.z=clamp(h.z+(dz/dist*speed)*dt,-3.12,3.12);
+    if(dist>.10)h.direction=Math.atan2(-dx,-dz);
+    if(dist<cfg.radius)totalLoss+=cfg.loss*(1-dist/(cfg.radius*1.6));
+   }
+   h.g.position.set(h.x,floorY+(1-descent)*2.85,h.z);h.g.rotation.y=h.direction;
+   h.ring.position.set(h.x,.031,h.z);
+   const animated=h.g.userData.animated||[];
+   if(h.kind==='snake'){animated.forEach((s,i)=>{s.position.x=Math.sin(elapsed*4.3-i*.57)*.11;s.position.z=i*.106;});}
+   else if(fly){animated.forEach((a,i)=>a.rotation.z=(i?1:-1)*Math.sin(elapsed*45)*.65);}
+   else {animated.forEach((a,i)=>a.rotation.x=Math.sin(elapsed*6.8+i*Math.PI*.75)*.26);if(h.g.userData.tail)h.g.userData.tail.rotation.y=Math.sin(elapsed*3)*.22;}
+  }
+  if(totalLoss>0){condition=Math.max(0,condition-Math.min(25,totalLoss)*dt);dangerFlash=Math.min(.65,dangerFlash+dt*1.6);hitClock+=dt;if(hitClock>.7){hitClock=0;tone(54,.15,'triangle',.05);}}
+  else {dangerFlash=Math.max(0,dangerFlash-dt*2.5);hitClock=0;}
+  $('danger').style.opacity=dangerFlash.toFixed(2);updateCondition();
+ }
+ function autoSurvive(dt){
+  const cfg=ROOM_TYPES[room-1];if(cfg.kind==='frost'){lookPitch=T.MathUtils.lerp(lookPitch,-.10,dt*2);return moveToward(0,2.95,dt,1.55);}
+  const active=hazards.filter(h=>h.kind!=='frost'&&elapsed>=h.born+.9);
+  if(!active.length){lookPitch=T.MathUtils.lerp(lookPitch,-.03,dt*2);aimTo(0,2,dt);return false;}
+  const nearest=active.reduce((a,b)=>Math.hypot(b.x-px,b.z-pz)<Math.hypot(a.x-px,a.z-pz)?b:a);
+  // Pick a destination in the playable chamber from a small set of game waypoints.
+  const destinations=[[-.56,-3.05],[.56,-3.05],[-.56,3.06],[.56,3.06],[-.56,0],[.56,0]];
+  const score=([x,z])=>Math.min(...active.map(h=>Math.hypot(x-h.x,z-h.z))) - .28*Math.hypot(x-px,z-pz);
+  const target=destinations.reduce((a,b)=>score(b)>score(a)?b:a);
+  lookPitch=T.MathUtils.lerp(lookPitch,-.12,dt*2);
+  if(Math.hypot(target[0]-px,target[1]-pz)<.22){aimTo(Math.atan2(-(nearest.x-px),-(nearest.z-pz)),2.1,dt);return false;}
+  return moveToward(target[0],target[1],dt,1.7);
+ }
+
  function aimTo(angle,rate,dt){let diff=((angle-lookYaw+Math.PI*3)%(Math.PI*2))-Math.PI;lookYaw+=clamp(diff,-rate*dt,rate*dt);}
- function moveToward(x,z,dt){let dx=x-px,dz=z-pz,dist=Math.hypot(dx,dz);if(dist<.16)return false;let target=Math.atan2(-dx,-dz);aimTo(target,2.8,dt);let speed=1.12;px+=dx/dist*Math.min(dt*speed,dist);pz+=dz/dist*Math.min(dt*speed,dist);return true;}
+ function moveToward(x,z,dt,speed=1.12){let dx=x-px,dz=z-pz,dist=Math.hypot(dx,dz);if(dist<.16)return false;let target=Math.atan2(-dx,-dz);aimTo(target,2.8,dt);px+=dx/dist*Math.min(dt*speed,dist);pz+=dz/dist*Math.min(dt*speed,dist);return true;}
  function manualMove(dt){let forward=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0),side=(keys.d?1:0)-(keys.a?1:0);if(keys.ArrowLeft)lookYaw+=dt*1.8;if(keys.ArrowRight)lookYaw-=dt*1.8;let d=Math.hypot(forward,side);if(d===0)return false;let speed=(keys.Shift?2.25:1.45)*dt/d;px+=(-Math.sin(lookYaw)*forward+Math.cos(lookYaw)*side)*speed;pz+=(-Math.cos(lookYaw)*forward-Math.sin(lookYaw)*side)*speed;return true;}
- function autoMove(dt){if(phase==='selection'){const d=doorCoords.find(q=>q.n===autoTarget);if(!d)return false;let x=d.x*.56,z=d.z;let moving=moveToward(x,z,dt);if(!moving){aimTo(d.x<0?Math.PI/2:-Math.PI/2,2.4,dt);if(elapsed>7)choose(d.n);}return moving;}if(complete)return false;
- let targetZ=elapsed<12?-.8:elapsed<23?-2.1:elapsed<35?1.7:elapsed<48?2.35:-1.65;let moving=moveToward(0,targetZ,dt);if(!moving){if(elapsed>13&&elapsed<24){aimTo(0,1.4,dt);lookPitch=T.MathUtils.lerp(lookPitch,.53,dt*1.5);}else{aimTo(elapsed<35?Math.PI:0,1.4,dt);lookPitch=T.MathUtils.lerp(lookPitch,0,dt*1.6);}}else lookPitch=T.MathUtils.lerp(lookPitch,0,dt*2);return moving;}
+ function autoMove(dt){if(phase==='selection'){const d=doorCoords.find(q=>q.n===autoTarget);if(!d)return false;let x=d.x*.56,z=d.z;let moving=moveToward(x,z,dt);if(!moving){aimTo(d.x<0?Math.PI/2:-Math.PI/2,2.4,dt);if(elapsed>2.5)choose(d.n);}return moving;}if(complete)return false; if(phase==='survival')return autoSurvive(dt);
+ let targetZ=elapsed<5?-1.45:elapsed<9?-2.05:2.65;let moving=moveToward(0,targetZ,dt,1.45);if(!moving){if(elapsed>4&&elapsed<9){aimTo(0,1.4,dt);lookPitch=T.MathUtils.lerp(lookPitch,.53,dt*1.5);}else{aimTo(Math.PI,1.4,dt);lookPitch=T.MathUtils.lerp(lookPitch,0,dt*1.6);}}else lookPitch=T.MathUtils.lerp(lookPitch,0,dt*2);return moving;}
  function detectDoor(){if(phase!=='selection'||!started||paused||transition){nearRoom=0;$('interact').style.display='none';return;}let best=null,bestDist=1.52;for(let d of doorCoords){let dist=Math.hypot(d.x-px,d.z-pz);if(dist<bestDist){bestDist=dist;best=d;}}nearRoom=best?best.n:0;if(mode===1){ray.setFromCamera(new T.Vector2(0,0),fp);let hit=ray.intersectObjects(doorMeshes,false)[0];interactTarget=hit&&hit.distance<4.6?hit.object.userData.room:nearRoom;}else interactTarget=nearRoom;
  $('interact').style.display=interactTarget?'block':'none';if(interactTarget)$('interact').textContent='Enter room '+String(interactTarget).padStart(2,'0')+' · E';}
- function animate(now){requestAnimationFrame(animate);let raw=(now-prev)/1000;prev=now;let dt=Math.min(Math.max(raw,0),.08),moved=false;if(started&&!paused&&!transition){if(!complete){remaining=Math.max(0,remaining-raw);elapsed=60-remaining;if(phase==='selection'&&remaining<=0)choose(Math.ceil(Math.random()*6)||1);if(phase==='room'){while(feedIndex<msgs.length&&elapsed>=msgs[feedIndex].t){let msg=msgs[feedIndex++];addFeed(msg.text,msg.t);}if(remaining<=0)conclude();}}if(!complete||$('end').classList.contains('hidden')){moved=auto?autoMove(dt):manualMove(dt);}if(phase==='selection'){px=clamp(px,-1.39,1.39);pz=clamp(pz,-8.65,3.76);}else{px=clamp(px,-.68,.68);pz=clamp(pz,-3.40,3.36);}if(moved){step+=dt;if(step>.43){step=0;tone(45,.075,'triangle',.035);}}}updatePlayer(dt,moved);detectDoor();updateHUD();renderer.render(scene,mode===1?fp:overhead);}
+ function animate(now){requestAnimationFrame(animate);let raw=(now-prev)/1000;prev=now;let dt=Math.min(Math.max(raw,0),.08),moved=false;if(started&&!paused&&!transition){if(!complete){remaining=Math.max(0,remaining-Math.max(0,raw));elapsed=phaseDuration-remaining;if(phase==='selection'&&remaining<=0)choose(1+Math.floor(Math.random()*6));else if(phase==='room'){while(feedIndex<msgs.length&&elapsed>=msgs[feedIndex].t){let msg=msgs[feedIndex++];addFeed(msg.text,msg.t);}if(remaining<=0)beginSurvival();}else if(phase==='survival'){updateHazards(dt);if(condition<=0)conclude(false);else if(remaining<=0)conclude(true);}}if(!complete||$('end').classList.contains('hidden')){moved=auto?autoMove(dt):manualMove(dt);}if(phase==='selection'){px=clamp(px,-1.39,1.39);pz=clamp(pz,-8.65,3.76);}else{px=clamp(px,-.68,.68);pz=clamp(pz,-3.40,3.36);}if(moved){step+=dt;if(step>.43){step=0;tone(45,.075,'triangle',.035);}}}updatePlayer(dt,moved);detectDoor();updateHUD();renderer.render(scene,mode===1?fp:overhead);}
  // Interaction: mouse or touch drag, click directly on a numbered door, and keyboard.
  const canvas=renderer.domElement;
  canvas.addEventListener('pointerdown',e=>{if(!started||paused||transition)return;drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId,moved:false};canvas.setPointerCapture(e.pointerId);});
