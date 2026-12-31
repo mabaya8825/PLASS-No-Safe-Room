@@ -14,6 +14,7 @@
 .condition{display:none;position:absolute;top:110px;left:24px;width:180px;padding:10px 13px;border:1px solid #ffffff25;background:#0b0f0de0;border-radius:6px;backdrop-filter:blur(10px)}
 .condition>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11px ui-monospace,monospace;color:#d6ddd0;letter-spacing:.06em}.condition strong{font-size:15px;letter-spacing:0}.condition-track{height:5px;background:#ffffff29;margin-top:7px;overflow:hidden}.condition-track i{display:block;width:100%;height:100%;background:#badf90;transition:width .12s linear,background .2s}#danger{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,transparent 50%,#a6291d70 84%,#c43425bb 100%);z-index:2}
 @media(max-width:700px){.condition{top:143px;left:12px;width:145px;padding:8px 10px}.condition strong{font-size:13px}}@media(max-height:520px) and (orientation:landscape){.condition{top:73px;width:150px}}
+.actions #auto.active{background:#c4de9d;color:#172019;border-color:#c4de9d}
 </style>
 </head>
 <body>
@@ -26,10 +27,10 @@
  <div class="feed" id="feed"><h2>Patron activity</h2><div id="orders"></div></div>
  <div id="condition" class="condition" aria-label="Contestant condition"><div><span>CONDITION</span><strong id="conditionNumber">100%</strong></div><div class="condition-track"><i id="conditionBar"></i></div></div><div class="center" id="cross"></div><button class="interact" id="interact">Enter room</button>
  <div class="touchpad" id="touchpad"><button class="fw" data-key="w" aria-label="Move forward">▲</button><button class="left" data-key="a" aria-label="Move left">◀</button><button class="back" data-key="s" aria-label="Move backward">▼</button><button class="right" data-key="d" aria-label="Move right">▶</button></div>
- <div class="bottom"><div class="objective"><strong id="objective">Choose a door before time runs out.</strong><div id="instruction">Walk toward a numbered door or select it below.</div><div class="doors" id="doors"></div><div class="mobilehint">Hold arrows to move · drag scene to look</div></div><div class="footer-right"><div class="actions"><button id="auto" class="btn">Auto: off</button><button id="sound" class="btn" aria-label="Toggle sound">Sound: off</button><button id="pause" class="btn">Pause</button><button id="reset" class="btn">Restart</button></div><div class="controls-hint">WASD to move · drag to look · 1–6 to choose · E to enter · V to switch view</div></div></div>
+ <div class="bottom"><div class="objective"><strong id="objective">Choose a door before time runs out.</strong><div id="instruction">Walk toward a numbered door or select it below.</div><div class="doors" id="doors"></div><div class="mobilehint">Hold arrows to move on screen · drag to look</div></div><div class="footer-right"><div class="actions"><button id="auto" class="btn active" aria-pressed="true" title="Toggle autoplay">Autoplay: on</button><button id="sound" class="btn" aria-label="Toggle sound">Sound: off</button><button id="pause" class="btn">Pause</button><button id="reset" class="btn">Restart</button></div><div class="controls-hint">WASD / arrow keys move on screen · drag to look · 1–6 choose · V switch view</div></div></div>
 </div>
 <div id="danger"></div><div id="flash"></div>
-<div class="overlay" id="intro"><div class="intro"><div class="kicker">PLASS · Playable prototype</div><h1>NO SAFE ROOM</h1><p>Six doors. One contestant. Fifteen seconds to decide. Beyond the door, a silent audience is waiting.</p><div class="stats"><div><b>00:15</b>Selection</div><div><b>00:15</b>Anticipation</div><div><b>00:30</b>First wave</div></div><div class="buttonrow"><button class="primary" id="start">Enter the facility</button><button class="btn" id="startauto">Watch autoplay</button></div><p style="font-size:12px;margin-bottom:0">First survival wave. Enter on the illuminated side and watch the dark end.</p></div></div>
+<div class="overlay" id="intro"><div class="intro"><div class="kicker">PLASS · Playable prototype</div><h1>NO SAFE ROOM</h1><p>Six doors. One contestant. Fifteen seconds to decide. Beyond the door, a silent audience is waiting.</p><div class="stats"><div><b>00:15</b>Selection</div><div><b>00:15</b>Anticipation</div><div><b>00:30</b>First wave</div></div><div class="buttonrow"><button class="primary" id="startauto">Watch autoplay</button><button class="btn" id="start">Play manually</button></div><p style="font-size:12px;margin-bottom:0">First survival wave. Autoplay is available by default; switch to manual control at any time.</p></div></div>
 <div class="overlay hidden" id="end"><div class="intro"><div class="kicker" id="resultKicker">First wave complete</div><h1 style="font-size:clamp(40px,7vw,65px)">ROOM <span id="endroom">01</span></h1><p id="resultText">You reached the end of the first survival wave.</p><div class="buttonrow"><button class="primary" id="replay">Return to selection</button><button class="btn" id="explore">Inspect room</button></div></div></div>
 
 <script>
@@ -54,8 +55,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
  const scene = new T.Scene();scene.background=new T.Color(0x07090a);scene.fog=new T.FogExp2(0x060807,.024);
  const fp=new T.PerspectiveCamera(76,innerWidth/innerHeight,.025,70), overhead=new T.OrthographicCamera(-6,6,6,-6,.05,100);fp.rotation.order='YXZ';
  const OPENING_SECONDS=15,WAVE_SECONDS=30;
- let area,player,overheadFill,playerRing,gatePanel=null,wallCut=[],walls=[],ceiling=[],doorMeshes=[],lightBars=[],phase='selection',mode=1,started=false,paused=false,auto=false,sound=false,remaining=OPENING_SECONDS,room=0,complete=false,transition=false,elapsed=0,feedIndex=0,lookYaw=0,lookPitch=0,px=0,pz=3,step=0,autoTarget=1,nearRoom=0,walkTime=0,prev=performance.now();
- const keys={};const mouse=new T.Vector2(),ray=new T.Raycaster();let drag=null,interactTarget=0;
+ let area,player,overheadFill,playerRing,gatePanel=null,wallCut=[],walls=[],ceiling=[],doorMeshes=[],lightBars=[],phase='selection',mode=1,started=false,paused=false,auto=true,sound=false,remaining=OPENING_SECONDS,room=0,complete=false,transition=false,elapsed=0,feedIndex=0,lookYaw=0,lookPitch=0,px=0,pz=3,step=0,autoTarget=1,nearRoom=0,walkTime=0,prev=performance.now();
+ const keys={};const mouse=new T.Vector2(),ray=new T.Raycaster(),screenRight=new T.Vector3(1,0,0),screenUp=new T.Vector3(0,0,-1);let drag=null,interactTarget=0;
  const clamp=T.MathUtils.clamp;
  const rng=(()=>{let seed=7231;return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}})();
  let audioCtx,hum,volume,osc2;
@@ -123,15 +124,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
  function applyMode(){let top=mode===2;walls.forEach(o=>o.visible=!top);wallCut.forEach(o=>o.visible=top);ceiling.forEach(o=>o.visible=!top);if(player)player.visible=top;if(playerRing)playerRing.visible=top;if(overheadFill)overheadFill.visible=top;$('fp').classList.toggle('active',!top);$('top').classList.toggle('active',top);$('cross').style.display=top?'none':'grid';updateOverhead();}
  function updateOverhead(){let aspect=innerWidth/innerHeight,wide=aspect>1.05,center=phase==='selection'?-2.5:0;let length=phase==='selection'?13.1:7.32,width=phase==='selection'?3.5:1.83;let halfW,halfH;
  if(wide){overhead.position.set(5.0,15,center);overhead.up.set(1,0,0);halfW=length*.60;halfH=Math.max(width*.83,halfW/aspect);halfW=halfH*aspect;}else{overhead.position.set(0,15,center+4.5);overhead.up.set(0,0,-1);halfH=length*.62;halfW=Math.max(width*.72,halfH*aspect);halfH=halfW/aspect;}
- overhead.lookAt(0,0,center);overhead.left=-halfW;overhead.right=halfW;overhead.top=halfH;overhead.bottom=-halfH;overhead.updateProjectionMatrix();}
+ overhead.lookAt(0,0,center);overhead.left=-halfW;overhead.right=halfW;overhead.top=halfH;overhead.bottom=-halfH;overhead.updateProjectionMatrix();overhead.updateMatrixWorld(true);screenRight.setFromMatrixColumn(overhead.matrixWorld,0);screenRight.y=0;screenRight.normalize();screenUp.setFromMatrixColumn(overhead.matrixWorld,1);screenUp.y=0;screenUp.normalize();}
  function setMode(m){mode=m;applyMode();}
  function updatePlayer(dt,moved=false){if(!player)return;player.position.set(px,0,pz);if(playerRing)playerRing.position.set(px,.024,pz);player.rotation.y=lookYaw;if(moved){walkTime+=dt*9;}let s=moved?Math.sin(walkTime)*.42:0;player.userData.legs.forEach((leg,i)=>leg.rotation.x=i?s:-s);player.userData.arms.forEach((arm,i)=>arm.rotation.x=i?-s:s);
  fp.position.set(px,1.63+(moved?Math.sin(walkTime*2)*.023:Math.sin(performance.now()*.0015)*.007),pz);fp.rotation.set(lookPitch,lookYaw,0,'YXZ');}
  function updateHUD(){let s=Math.max(0,Math.ceil(remaining));$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('meter').style.width=clamp(remaining/phaseDuration*100,0,100)+'%';$('meter').style.background=remaining<=5?'#e8a06f':'var(--accent)';$('timer').style.color=remaining<=5?'#f1b28a':'#e8e8e2';$('pause').textContent=paused?'Resume':'Pause';}
  const msgs=[{t:0,text:'Observation channel connected.'},{t:3,text:'Patron request received.'},{t:7,text:'Additional request submitted.'},{t:11,text:'Requests queued for the next phase.'},{t:14,text:'Observation interval ending.'}];
  function addFeed(txt,t){let e=document.createElement('div');e.className='feeditem';let stamp=document.createElement('b');stamp.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');e.append(stamp,document.createTextNode(txt));$('orders').prepend(e);while($('orders').children.length>3)$('orders').lastChild.remove();}
- function setAuto(on){auto=on;$('auto').textContent='Auto: '+(on?'on':'off');$('auto').classList.toggle('active',on);if(phase==='selection')autoTarget=1+Math.floor(Math.random()*6);}
- function begin(on=false){$('intro').classList.add('hidden');$('end').classList.add('hidden');started=true;paused=false;setAuto(on);if(sound)soundInit();}
+ function setAuto(on){auto=!!on;$('auto').textContent='Autoplay: '+(auto?'on':'off');$('auto').classList.toggle('active',auto);$('auto').setAttribute('aria-pressed',String(auto));if(auto&&phase==='selection')autoTarget=1+Math.floor(Math.random()*6);}
+ function begin(on=true){$('intro').classList.add('hidden');$('end').classList.add('hidden');started=true;paused=false;setAuto(on);if(sound)soundInit();}
  function restart(showIntro=false){entryToken++;started=!showIntro;paused=false;complete=false;transition=false;phase='selection';room=0;phaseClock(OPENING_SECONDS);clearHazards();condition=100;dangerFlash=0;$('condition').style.display='none';$('danger').style.opacity=0;px=0;pz=3.08;lookYaw=0;lookPitch=0;feedIndex=0;nearRoom=0;interactTarget=0;$('flash').classList.remove('black');$('end').classList.add('hidden');$('intro').classList.toggle('hidden',!showIntro);$('feed').style.display='none';$('orders').replaceChildren();$('phase').textContent='Selection corridor';$('phaseMeta').textContent='ONE CONTESTANT · PHASE 01 / 03';$('timerLabel').textContent='TIME TO CHOOSE';$('objective').textContent='Choose a door before time runs out.';$('instruction').textContent='Walk toward a numbered door or select it below.';$('doors').style.display='flex';$('interact').style.display='none';setAuto(auto);resetArea();updateHUD();}
  let entryToken=0;
  function choose(n){if(!started||phase!=='selection'||transition||paused)return;const token=++entryToken;room=n;transition=true;tone(55,.27,'triangle',.09);$('flash').classList.add('black');$('interact').style.display='none';setTimeout(()=>{if(token!==entryToken)return;phase='room';phaseClock(OPENING_SECONDS);complete=false;px=0;pz=-2.98;lookYaw=Math.PI;lookPitch=-.02;feedIndex=0;$('phase').textContent='Room '+String(n).padStart(2,'0');$('phaseMeta').textContent='ONE CONTESTANT · PHASE 02 / 03';$('timerLabel').textContent='ANTICIPATION';$('objective').textContent='The door is locked.';$('instruction').textContent='You entered on the illuminated side. Face the dark end while the patrons submit their orders.';$('doors').style.display='none';$('feed').style.display='block';$('orders').replaceChildren();resetArea();addFeed(msgs[0].text,0);feedIndex=1;transition=false;$('flash').classList.remove('black');updateHUD();},420);}
@@ -256,7 +257,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
  function aimTo(angle,rate,dt){let diff=((angle-lookYaw+Math.PI*3)%(Math.PI*2))-Math.PI;lookYaw+=clamp(diff,-rate*dt,rate*dt);}
  function moveToward(x,z,dt,speed=1.12){let dx=x-px,dz=z-pz,dist=Math.hypot(dx,dz);if(dist<.16)return false;let target=Math.atan2(-dx,-dz);aimTo(target,2.8,dt);px+=dx/dist*Math.min(dt*speed,dist);pz+=dz/dist*Math.min(dt*speed,dist);return true;}
- function manualMove(dt){let forward=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0),side=(keys.d?1:0)-(keys.a?1:0);if(keys.ArrowLeft)lookYaw+=dt*1.8;if(keys.ArrowRight)lookYaw-=dt*1.8;let d=Math.hypot(forward,side);if(d===0)return false;let speed=(keys.Shift?2.25:1.45)*dt/d;px+=(-Math.sin(lookYaw)*forward+Math.cos(lookYaw)*side)*speed;pz+=(-Math.cos(lookYaw)*forward-Math.sin(lookYaw)*side)*speed;return true;}
+ function manualMove(dt){
+  const forward=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0);
+  const side=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0);
+  const d=Math.hypot(forward,side);if(d===0)return false;
+  const speed=(keys.Shift?2.25:1.45)*dt/d;
+  let dx,dz;
+  if(mode===2){
+   // Use the camera's displayed horizontal and vertical axes, never the avatar's heading.
+   dx=screenUp.x*forward+screenRight.x*side;dz=screenUp.z*forward+screenRight.z*side;
+   lookYaw=Math.atan2(-dx,-dz);
+  }else{
+   // First person: strafe to screen-left/right, walk forward/back relative to the view.
+   dx=-Math.sin(lookYaw)*forward+Math.cos(lookYaw)*side;
+   dz=-Math.cos(lookYaw)*forward-Math.sin(lookYaw)*side;
+  }
+  px+=dx*speed;pz+=dz*speed;return true;
+ }
  function autoMove(dt){if(phase==='selection'){const d=doorCoords.find(q=>q.n===autoTarget);if(!d)return false;let x=d.x*.56,z=d.z;let moving=moveToward(x,z,dt);if(!moving){aimTo(d.x<0?Math.PI/2:-Math.PI/2,2.4,dt);if(elapsed>2.5)choose(d.n);}return moving;}if(complete)return false; if(phase==='survival')return autoSurvive(dt);
  let targetZ=elapsed<5?-1.65:-2.70;let moving=moveToward(0,targetZ,dt,1.05);if(!moving){aimTo(Math.PI,2.4,dt);lookPitch=T.MathUtils.lerp(lookPitch,-.04,dt*2);}else lookPitch=T.MathUtils.lerp(lookPitch,0,dt*2);return moving;}
  function detectDoor(){if(phase!=='selection'||!started||paused||transition){nearRoom=0;$('interact').style.display='none';return;}let best=null,bestDist=1.52;for(let d of doorCoords){let dist=Math.hypot(d.x-px,d.z-pz);if(dist<bestDist){bestDist=dist;best=d;}}nearRoom=best?best.n:0;if(mode===1){ray.setFromCamera(new T.Vector2(0,0),fp);let hit=ray.intersectObjects(doorMeshes,false)[0];interactTarget=hit&&hit.distance<4.6?hit.object.userData.room:nearRoom;}else interactTarget=nearRoom;
@@ -273,7 +290,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
  document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(auto)setAuto(false);keys[k]=true;b.setPointerCapture(e.pointerId);});for(let name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>keys[k]=false);});
  for(let n=1;n<=6;n++){let b=document.createElement('button');b.textContent=String(n).padStart(2,'0');b.setAttribute('aria-label','Choose room '+n);b.onclick=()=>choose(n);$('doors').append(b);}
  $('start').onclick=()=>begin(false);$('startauto').onclick=()=>begin(true);$('fp').onclick=()=>setMode(1);$('top').onclick=()=>setMode(2);$('auto').onclick=()=>setAuto(!auto);$('sound').onclick=()=>{sound=!sound;$('sound').textContent='Sound: '+(sound?'on':'off');soundInit();};$('pause').onclick=()=>{if(started&&!complete&&!transition)paused=!paused;};$('reset').onclick=()=>restart(true);$('replay').onclick=()=>restart();$('explore').onclick=()=>{$('end').classList.add('hidden');setAuto(false);};$('interact').onclick=()=>interactTarget&&choose(interactTarget);
- window.addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);fp.aspect=innerWidth/innerHeight;fp.updateProjectionMatrix();updateOverhead();});resetArea();updateHUD();requestAnimationFrame(animate);
+ window.addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);fp.aspect=innerWidth/innerHeight;fp.updateProjectionMatrix();updateOverhead();});resetArea();setAuto(true);updateHUD();requestAnimationFrame(animate);
 })();
 
 </script>
